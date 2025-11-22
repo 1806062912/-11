@@ -1,0 +1,64 @@
+import docx
+import re
+from collections import Counter
+import matplotlib.pyplot as plt
+import nltk
+
+# -----------------------------
+# 1. Загрузка ресурсов NLTK
+# -----------------------------
+nltk.download('punkt')
+nltk.download('stopwords')
+
+# -----------------------------
+# 2. Загружаем текст из файла
+# -----------------------------
+doc = docx.Document('/mnt/data/The Project Gutenberg Etext of Leaves of Grass.docx')
+text = "\n".join([p.text for p in doc.paragraphs])
+
+# -----------------------------
+# 3. Токенизация и подсчёт слов
+# -----------------------------
+# Простая токенизация: только слова A–Z
+words = re.findall(r"[a-zA-Z]+", text.lower())
+
+total_words = len(words)
+print("Total words:", total_words)
+
+# -----------------------------
+# 4. Частотность 10 самых популярных слов
+# -----------------------------
+freq = Counter(words).most_common(10)
+print("Top 10 frequent words:", freq)
+
+# Построение диаграммы
+labels, values = zip(*freq)
+plt.figure(figsize=(10,5))
+plt.bar(labels, values)
+plt.title("Top 10 Words (Raw Text)")
+plt.xlabel("Word")
+plt.ylabel("Frequency")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.show()
+
+# -----------------------------
+# 5. Удаляем стоп-слова + пунктуацию
+# -----------------------------
+stopwords = set(nltk.corpus.stopwords.words("english"))
+
+filtered_words = [w for w in words if w not in stopwords]
+
+freq2 = Counter(filtered_words).most_common(10)
+print("Top 10 after stopword removal:", freq2)
+
+# Вторая диаграмма
+labels2, values2 = zip(*freq2)
+plt.figure(figsize=(10,5))
+plt.bar(labels2, values2)
+plt.title("Top 10 Words (After Stopword Removal)")
+plt.xlabel("Word")
+plt.ylabel("Frequency")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.show()
