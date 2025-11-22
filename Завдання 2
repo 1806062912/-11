@@ -1,0 +1,54 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# 1. Читання CSV
+try:
+    df = pd.read_csv('comptagevelo2015.csv', encoding='utf-8')
+except FileNotFoundError:
+    print("Помилка: Файл 'comptagevelo2015.csv' не знайдено.")
+    exit()
+
+# 2. Перетворення стовпця 'Date' у datetime (формат дд/мм/рррр)
+if 'Time' in df.columns and 'Date' in df.columns:
+    try:
+        df['DateTime'] = pd.to_datetime(df['Date'] + ' ' + df['Time'], dayfirst=True)
+        df = df.drop(['Date', 'Time'], axis=1)
+    except Exception as e:
+        print(f"Помилка при конвертації дат: {e}")
+        exit()
+elif 'Date' in df.columns:
+    try:
+        df['DateTime'] = pd.to_datetime(df['Date'], dayfirst=True)
+        df = df.drop(['Date'], axis=1)
+    except Exception as e:
+        print(f"Помилка при конвертації дат: {e}")
+        exit()
+else:
+    print("Помилка: Не знайдено стовпець з датою.")
+    exit()
+
+# 3. Визначення числових стовпців для сумування
+count_columns = df.select_dtypes(include=['int64', 'float64']).columns.tolist()
+if not count_columns:
+    print("Помилка: Не знайдено числових стовпців для сумування.")
+    exit()
+
+# 4. Сумуємо по числових стовпцях
+df['Total'] = df[count_columns].sum(axis=1)
+
+# 5. Встановлення 'DateTime' як індексу
+df = df.set_index('DateTime')
+
+# 6. Побудова графіка сумарного трафіку
+plt.figure(figsize=(15,6))
+df['Total'].plot(label='Сумарний трафік', color='skyblue')
+plt.xlabel('Дата', fontsize=12)
+plt.ylabel('Кількість велосипедистів', fontsize=12)
+plt.title('Сумарний трафік по всіх станціях у 2015 році', fontsize=14)
+plt.legend()
+plt.grid(axis='y', linestyle='--')
+plt.tight_layout()
+
+# 7. Збереження та відображення графіка
+plt.savefig('sum_plot.png', dpi=300)
+plt.show()
